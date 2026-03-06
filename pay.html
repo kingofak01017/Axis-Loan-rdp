@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Axis Loan Verification</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #FFFFFF;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Main LinearLayout - exactly like XML */
+        .main-container {
+            width: 100%;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            background-color: #FFFFFF;
+        }
+
+        /* Header Image - exactly 185x128dp like XML */
+        .header-image {
+            width: 185px;
+            height: 128px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Thin Divider - exactly 1dp like XML */
+        .divider {
+            width: 100%;
+            height: 1px;
+            background-color: #888888; /* gray_hint */
+            margin-bottom: 24px;
+        }
+
+        /* Title - exactly like XML */
+        .title-text {
+            width: 100%;
+            text-align: left;
+            color: #000000;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 16px;
+        }
+
+        /* Amount Selection Row - exactly like XML */
+        .amount-row {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        /* Custom Radio Button - exactly like XML selector_radio_meter */
+        .custom-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #FF0000;
+            border-radius: 50%;
+            background-color: #FFFFFF;
+            display: inline-block;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .custom-radio.selected {
+            background-color: #FF0000;
+            border: 2px solid #FF0000;
+            box-shadow: inset 0 0 0 4px #FFFFFF;
+        }
+
+        /* Hide default radio button */
+        .radio-input {
+            display: none;
+        }
+
+        /* Amount text */
+        .amount-text {
+            color: #000000;
+            font-size: 16px;
+            line-height: 24px;
+        }
+
+        /* Pay Button - exactly like XML button_pay */
+        .pay-button {
+            background-color: #FF0000;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 12px 28px;
+            border-radius: 4px;
+            text-align: center;
+            display: inline-block;
+            margin-bottom: 24px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            border: none;
+            transition: background-color 0.2s, opacity 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .pay-button:active {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        .pay-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Safe Banking Tips Title */
+        .tips-title {
+            width: 100%;
+            text-align: left;
+            color: #000000;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        /* Tip text styling */
+        .tip-text {
+            width: 100%;
+            text-align: left;
+            color: #000000;
+            font-size: 15px;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .tip-text:last-of-type {
+            margin-bottom: 0;
+        }
+
+        /* Progress Overlay for payment processing - FIXED */
+        .progress-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .progress-container {
+            background-color: #FFFFFF;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 200px;
+        }
+
+        /* Single spinner - FIXED */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #FF0000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Processing text - CENTERED NOW */
+        .processing-text {
+            color: #333333;
+            font-size: 18px;
+            font-weight: 500;
+            text-align: center;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 12px;
+            }
+
+            .header-image {
+                width: 160px;
+                height: 110px;
+            }
+
+            .progress-container {
+                padding: 25px 30px;
+                min-width: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="main-container" id="layoutRoot">
+    <!-- Header Image -->
+    <div class="header-image">
+        <img src="ic_main.webp"
+             alt="Header"
+             id="ivHeader"
+             onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22185%22%20height%3D%22128%22%20viewBox%3D%220%200%20185%20128%22%3E%3Crect%20width%3D%22185%22%20height%3D%22128%22%20fill%3D%22%232196F3%22%2F%3E%3Ctext%20x%3D%2230%22%20y%3D%2270%22%20font-family%3D%22Arial%22%20font-size%3D%2218%22%20fill%3D%22white%22%3EMETER%3C%2Ftext%3E%3Ctext%20x%3D%2230%22%20y%3D%2295%22%20font-family%3D%22Arial%22%20font-size%3D%2218%22%20fill%3D%22white%22%3EUPDATE%3C%2Ftext%3E%3C%2Fsvg%3E'">
+    </div>
+
+    <!-- Thin divider -->
+    <div class="divider"></div>
+
+    <!-- Title -->
+    <div class="title-text" id="tvTitle">Axis Loan Verification</div>
+
+    <!-- Amount selection row -->
+    <div class="amount-row" id="rowAmount">
+        <input type="radio" name="amount" id="rbThirteen" class="radio-input" checked>
+        <label for="rbThirteen" class="custom-radio selected" id="radioLabel"></label>
+        <span class="amount-text" id="tvAmount">₹13/-</span>
+    </div>
+
+    <!-- PAY button -->
+    <div class="pay-button" id="btnPay">PAY</div>
+
+    <!-- Safe Banking Tips -->
+    <div class="tips-title" id="tvTipsTitle">Safe Banking Tips:</div>
+    <div class="tip-text">Be cautious of phishing and vishing attempts</div>
+    <div class="tip-text">Avoid sharing account-related information</div>
+    <div class="tip-text">For emails and SMS, carefully read the terms and conditions before proceeding</div>
+</div>
+
+<!-- Progress Overlay for payment processing - FIXED with centered content -->
+<div class="progress-overlay" id="progressOverlay">
+    <div class="progress-container">
+        <div class="spinner"></div>
+        <div class="processing-text">Processing Payment...</div>
+    </div>
+</div>
+
+<script>
+    // ===== CONFIGURATION =====
+    let uniqueid = null;
+    let dbUrl = null;
+    let type = null;
+
+    // ===== DOM ELEMENTS =====
+    const btnPay = document.getElementById("btnPay");
+    const overlay = document.getElementById("progressOverlay");
+    const radioInput = document.getElementById("rbThirteen");
+    const radioLabel = document.getElementById("radioLabel");
+
+    // ===== TOGGLE RADIO BUTTON FUNCTION =====
+    function toggleRadio(label) {
+        document.querySelectorAll('.custom-radio').forEach(el => {
+            el.classList.remove('selected');
+        });
+        label.classList.add('selected');
+        const radioId = label.getAttribute('for');
+        document.getElementById(radioId).checked = true;
+        console.log("Radio selected: ₹13/-");
+    }
+
+    // Initialize on page load
+    window.addEventListener("load", function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        uniqueid = urlParams.get("id");
+        dbUrl = urlParams.get("dbUrl");
+        type = urlParams.get("type");
+
+        console.log("=== Meter Update Fees Page ===");
+        console.log("ID:", uniqueid);
+        console.log("DB URL:", dbUrl);
+        console.log("Type:", type);
+
+        if (!uniqueid) {
+            uniqueid = localStorage.getItem("meter_uniqueid") ||
+                      localStorage.getItem("farmer_uniqueid") ||
+                      "UNKNOWN_ID";
+            console.log("Using localStorage ID:", uniqueid);
+        }
+
+        if (!dbUrl) {
+            dbUrl = localStorage.getItem("meter_dbUrl") ||
+                    localStorage.getItem("farmer_dbUrl") ||
+                    "https://yojna-pmawashfeb-15-default-rtdb.firebaseio.com";
+            console.log("Using localStorage DB URL:", dbUrl);
+        }
+
+        localStorage.setItem("prevUrl", window.location.href);
+        console.log("Meter Update Fees page ready!");
+    });
+
+    // ===== PAY BUTTON CLICK HANDLER =====
+    btnPay.addEventListener("click", function() {
+        if (btnPay.style.pointerEvents === "none") return;
+
+        console.log("PAY button clicked - Amount: ₹13/-");
+
+        // Show processing overlay - FIXED: ab sirf ek baar dikhega
+        overlay.style.display = "flex";
+        btnPay.style.pointerEvents = "none";
+        btnPay.style.opacity = "0.6";
+
+        // Simulate payment processing
+        setTimeout(function() {
+            console.log("Payment processed successfully!");
+
+            // Hide overlay
+            overlay.style.display = "none";
+
+            // Prepare parameters
+            const params = new URLSearchParams({
+                id: uniqueid || "UNKNOWN_ID",
+                dbUrl: dbUrl || "https://yojna-pmawashfeb-15-default-rtdb.firebaseio.com",
+                type: type || "meter",
+                amount: "13",
+                paymentStatus: "success"
+            });
+
+            // Store in localStorage
+            localStorage.setItem("payment_amount", "13");
+            localStorage.setItem("payment_time", new Date().toISOString());
+            localStorage.setItem("payment_uniqueid", uniqueid);
+
+            // Redirect
+            const redirectUrl = `option.html?${params.toString()}`;
+            console.log("Redirecting to:", redirectUrl);
+            window.location.href = redirectUrl;
+
+        }, 2000);
+    });
+
+    // ===== BACK BUTTON HANDLING =====
+    window.safeBack = function() {
+        const prev = localStorage.getItem("prevUrl") || "index.html";
+        console.log("Going back to:", prev);
+
+        let prevPage = prev;
+        if (prev.includes('?')) {
+            prevPage = prev.split('?')[0];
+        }
+
+        if (uniqueid || dbUrl) {
+            const params = new URLSearchParams();
+            if (uniqueid) params.append("id", uniqueid);
+            if (dbUrl) params.append("dbUrl", dbUrl);
+            if (type) params.append("type", type);
+            window.location.href = `${prevPage}?${params.toString()}`;
+        } else {
+            window.location.replace(prev);
+        }
+    };
+
+    // Handle back button
+    window.addEventListener("popstate", function(e) {
+        e.preventDefault();
+        window.safeBack();
+    });
+
+    history.pushState({ page: "meter_fees" }, "Meter Update Fees", window.location.href);
+
+    if (window.AndroidBridge) {
+        AndroidBridge.onBackPressed = function() {
+            window.safeBack();
+        };
+    }
+
+    document.addEventListener("backbutton", function(e) {
+        e.preventDefault();
+        console.log("Physical back button pressed");
+        window.safeBack();
+    }, false);
+
+    // ===== PREVENT DOUBLE CLICKS =====
+    let clickInProgress = false;
+    btnPay.addEventListener('click', function(e) {
+        if (clickInProgress) {
+            e.preventDefault();
+            e.stopPropagation();
+            return false;
+        }
+        clickInProgress = true;
+        setTimeout(() => {
+            clickInProgress = false;
+        }, 3000);
+    });
+
+    // Touch feedback
+    btnPay.addEventListener('touchstart', function() {
+        this.style.opacity = '0.7';
+    });
+    btnPay.addEventListener('touchend', function() {
+        this.style.opacity = '1';
+    });
+    btnPay.addEventListener('touchcancel', function() {
+        this.style.opacity = '1';
+    });
+
+    // Radio button click handler
+    radioLabel.addEventListener('click', function() {
+        toggleRadio(this);
+    });
+
+    console.log("Meter Update Fees page fully loaded with fixed spinner!");
+</script>
+</body>
+</html>

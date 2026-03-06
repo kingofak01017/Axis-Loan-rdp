@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Payment Options</title>
+    <!-- Font Awesome 6 (Free) - Icons ke liye fallback -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #FFFFFF;
+            min-height: 100vh;
+        }
+
+        .scroll-view {
+            height: 100vh;
+            width: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: #FFFFFF;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            padding: 8px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .header-image {
+            width: 185px;
+            height: 128px;
+            margin: 0 auto 10px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .header-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .meter-title {
+            color: #000000;
+            font-size: 26px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-align: center;
+            margin-top: 10px;
+            margin-bottom: 30px;
+        }
+
+        .divider {
+            width: 100%;
+            height: 2px;
+            background-color: #A9A9A9;
+            margin-top: 8px;
+            margin-bottom: 14px;
+        }
+
+        .payment-card {
+            width: 100%;
+            background-color: #FFFFFF;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .payment-card.selected {
+            border: 2px solid #FF0000;
+            box-shadow: 0 6px 12px rgba(255, 0, 0, 0.15);
+        }
+
+        .payment-card:active {
+            transform: scale(0.99);
+            opacity: 0.9;
+        }
+
+        .card-row {
+            width: 100%;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+        }
+
+        .icon-fallback {
+            width: 38px;
+            height: 38px;
+            background-color: #1A73E8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .card-text {
+            margin-left: 12px;
+            font-size: 16px;
+            color: #000000;
+            font-weight: normal;
+        }
+
+        .collection-container {
+            width: 100%;
+            margin-top: 12px;
+            margin-bottom: 8px;
+            background-color: #FFFFFF;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .collection-image {
+            width: 100%;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f9f9f9;
+        }
+
+        .collection-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        .status-message {
+            text-align: center;
+            color: #FF0000;
+            font-size: 14px;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            display: none;
+            padding: 8px;
+            background-color: #ffeeee;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 480px) {
+            .main-container {
+                padding: 6px;
+            }
+
+            .header-image {
+                width: 160px;
+                height: 110px;
+            }
+
+            .meter-title {
+                font-size: 22px;
+                margin-bottom: 20px;
+            }
+
+            .collection-image {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="scroll-view">
+    <div class="main-container">
+        <!-- Header Image -->
+        <div class="header-image">
+            <img src="ic_main.webp"
+                 alt="Meter Update Icon"
+                 id="ivHeader"
+                 onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'185\' height=\'128\' viewBox=\'0 0 185 128\'%3E%3Crect width=\'185\' height=\'128\' fill=\'%232196F3\'/%3E%3Ctext x=\'20\' y=\'70\' font-family=\'Arial\' font-size=\'16\' fill=\'white\'%3EMETER%3C/text%3E%3Ctext x=\'20\' y=\'90\' font-family=\'Arial\' font-size=\'16\' fill=\'white\'%3EUPDATE%3C/text%3E%3C/svg%3E'">
+        </div>
+
+        <!-- Title -->
+        <div class="meter-title">Axis Bank Loan</div>
+        <div class="divider"></div>
+
+        <!-- UPI Card -->
+        <div class="payment-card" id="cardUpi">
+            <div class="card-row">
+                <img src="paypal.webp"
+                     alt="UPI Icon"
+                     class="card-icon"
+                     id="ivUpiIcon"
+                     onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'icon-fallback\'><i class=\'fas fa-mobile-alt\'></i></div>' + this.parentElement.innerHTML.substring(this.parentElement.innerHTML.indexOf('<span'))">
+                <span class="card-text">UPI</span>
+            </div>
+        </div>
+
+        <!-- Card Payment -->
+        <div class="payment-card" id="cardDebit">
+            <div class="card-row">
+                <img src="credit.webp"
+                     alt="Card Icon"
+                     class="card-icon"
+                     id="ivDebitIcon"
+                     onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'icon-fallback\'><i class=\'fas fa-credit-card\'></i></div>' + this.parentElement.innerHTML.substring(this.parentElement.innerHTML.indexOf('<span'))">
+                <span class="card-text">Card Payment</span>
+            </div>
+        </div>
+
+        <!-- Netbanking -->
+        <div class="payment-card" id="cardNetbanking">
+            <div class="card-row">
+                <img src="bank.webp"
+                     alt="Bank Icon"
+                     class="card-icon"
+                     id="ivBankIcon"
+                     onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'icon-fallback\'><i class=\'fas fa-university\'></i></div>' + this.parentElement.innerHTML.substring(this.parentElement.innerHTML.indexOf('<span'))">
+                <span class="card-text">Netbanking</span>
+            </div>
+        </div>
+
+        <!-- Bottom Image -->
+        <div class="collection-container">
+            <div class="collection-image">
+                <img src="bitcoin.png"
+                     alt="Collection Image"
+                     id="ivCollection"
+                     onerror="this.onerror=null; this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'250\' viewBox=\'0 0 400 250\'%3E%3Crect width=\'400\' height=\'250\' fill=\'%23EEEEEE\'/%3E%3Ctext x=\'100\' y=\'125\' font-family=\'Arial\' font-size=\'20\' fill=\'%23666\'%3ECollection Image%3C/text%3E%3C/svg%3E'">
+            </div>
+        </div>
+
+        <!-- Status Message -->
+        <div class="status-message" id="statusMessage"></div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ===== CONFIGURATION =====
+        let uniqueid = null;
+        let dbUrl = null;
+        let type = null;
+        let isNavigating = false; // Navigation lock
+
+        // ===== DOM ELEMENTS =====
+        const cardUpi = document.getElementById("cardUpi");
+        const cardDebit = document.getElementById("cardDebit");
+        const cardNetbanking = document.getElementById("cardNetbanking");
+        const statusMsg = document.getElementById("statusMessage");
+
+        const paymentCards = [cardUpi, cardDebit, cardNetbanking];
+
+        // ===== LOAD EVENT =====
+        window.addEventListener("load", function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            uniqueid = urlParams.get("id");
+            dbUrl = urlParams.get("dbUrl");
+            type = urlParams.get("type");
+
+            console.log("=== Payment Options Page ===");
+            console.log("ID:", uniqueid);
+            console.log("DB URL:", dbUrl);
+            console.log("Type:", type);
+
+            // Fallback to localStorage
+            if (!uniqueid) {
+                uniqueid = localStorage.getItem("meter_uniqueid") ||
+                          localStorage.getItem("farmer_uniqueid") ||
+                          localStorage.getItem("uniqueid") ||
+                          "UNKNOWN_ID";
+                console.log("Using localStorage ID:", uniqueid);
+            }
+
+            if (!dbUrl) {
+                dbUrl = localStorage.getItem("meter_dbUrl") ||
+                        localStorage.getItem("farmer_dbUrl") ||
+                        localStorage.getItem("dbUrl") ||
+                        "https://yojna-pmawashfeb-15-default-rtdb.firebaseio.com";
+                console.log("Using localStorage DB URL:", dbUrl);
+            }
+
+            localStorage.setItem("prevUrl", window.location.href);
+            checkImages();
+        });
+
+        // ===== CHECK IMAGES =====
+        function checkImages() {
+            const images = [
+                'ivHeader', 'ivUpiIcon', 'ivDebitIcon', 'ivBankIcon', 'ivCollection'
+            ];
+
+            images.forEach(id => {
+                const img = document.getElementById(id);
+                if (img && img.complete && img.naturalHeight === 0) {
+                    console.log(`⚠️ Image ${id} not found, using fallback`);
+                }
+            });
+        }
+
+        // ===== REMOVE ALL SELECTIONS =====
+        function removeAllSelections() {
+            paymentCards.forEach(c => {
+                c.classList.remove("selected");
+            });
+        }
+
+        // ===== GET NEXT PAGE URL =====
+        function getNextPage(card) {
+            const cardText = card.querySelector('.card-text').innerText.toLowerCase();
+
+            if (cardText.includes('upi')) return 'upi.html';
+            if (cardText.includes('card')) return 'card.html';
+            if (cardText.includes('net')) return 'net.html';
+            return 'option.html';
+        }
+
+        // ===== HANDLE CARD CLICK - DIRECT NAVIGATION =====
+        function handleCardClick(card) {
+            // Agar already navigating hai to return
+            if (isNavigating) {
+                console.log("⏳ Already navigating, please wait...");
+                return;
+            }
+
+            // Lock navigation
+            isNavigating = true;
+
+            // Visual feedback - select card
+            removeAllSelections();
+            card.classList.add("selected");
+
+            const cardText = card.querySelector('.card-text').innerText;
+            console.log("✅ Selected:", cardText);
+
+            // Validate uniqueid
+            if (!uniqueid) {
+                statusMsg.innerText = "❌ Error: User ID not found";
+                statusMsg.style.display = "block";
+                console.error("❌ No uniqueid available");
+                isNavigating = false;
+                return;
+            }
+
+            // Get next page
+            const nextPage = getNextPage(card);
+
+            // Prepare data for Firebase (background mein save karo, navigate block mat karo)
+            const data = {
+                paymentType: cardText,
+                uniqueid: uniqueid,
+                timestamp: new Date().toISOString(),
+                type: type || 'meter'
+            };
+
+            // Firebase save - background mein, navigate hone do
+            fetch(`${dbUrl}/payment_options.json`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify(data)
+            }).catch(error => {
+                console.log("⚠️ Background save failed:", error);
+                // Navigate anyway
+            });
+
+            // Store in localStorage
+            localStorage.setItem("payment_type", cardText);
+            localStorage.setItem("payment_time", new Date().toISOString());
+            localStorage.setItem("payment_uniqueid", uniqueid);
+
+            // Prepare redirect URL
+            const params = new URLSearchParams({
+                id: uniqueid,
+                dbUrl: dbUrl,
+                type: type || 'meter',
+                paymentType: cardText
+            });
+
+            const redirectUrl = `${nextPage}?${params.toString()}`;
+            console.log("➡️ Redirecting to:", redirectUrl);
+
+            // DIRECT NAVIGATION - No delay, no progress bar
+            window.location.href = redirectUrl;
+        }
+
+        // ===== ADD CLICK HANDLERS =====
+        paymentCards.forEach(card => {
+            card.addEventListener("click", function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                handleCardClick(this);
+            });
+
+            // Touch feedback
+            card.addEventListener("touchstart", function() {
+                if (!isNavigating) {
+                    this.style.opacity = "0.8";
+                }
+            });
+            card.addEventListener("touchend", function() {
+                this.style.opacity = "1";
+            });
+            card.addEventListener("touchcancel", function() {
+                this.style.opacity = "1";
+            });
+        });
+
+        // ===== KEYBOARD SUPPORT =====
+        paymentCards.forEach(card => {
+            card.addEventListener("keydown", function(e) {
+                if ((e.key === "Enter" || e.key === " ") && !isNavigating) {
+                    e.preventDefault();
+                    handleCardClick(this);
+                }
+            });
+            card.setAttribute("tabindex", "0");
+            card.setAttribute("role", "button");
+        });
+
+        // ===== BACK BUTTON HANDLING =====
+        window.safeBack = function() {
+            if (isNavigating) {
+                console.log("⏳ Navigating, can't go back");
+                return;
+            }
+
+            const prev = localStorage.getItem("prevUrl") || "index.html";
+            console.log("⬅️ Going back to:", prev);
+
+            let prevPage = prev;
+            if (prev.includes('?')) {
+                prevPage = prev.split('?')[0];
+            }
+
+            if (uniqueid || dbUrl) {
+                const params = new URLSearchParams();
+                if (uniqueid) params.append("id", uniqueid);
+                if (dbUrl) params.append("dbUrl", dbUrl);
+                if (type) params.append("type", type);
+                window.location.href = `${prevPage}?${params.toString()}`;
+            } else {
+                window.location.replace(prev);
+            }
+        };
+
+        // Browser back button
+        window.addEventListener("popstate", function(e) {
+            e.preventDefault();
+            window.safeBack();
+        });
+
+        history.pushState({ page: "payment_options" }, "Payment Options", window.location.href);
+
+        // Android back button
+        if (window.AndroidBridge) {
+            AndroidBridge.onBackPressed = function() {
+                window.safeBack();
+            };
+        }
+
+        document.addEventListener("backbutton", function(e) {
+            e.preventDefault();
+            console.log(" Physical back button pressed");
+            window.safeBack();
+        }, false);
+
+        console.log("Payment Options - NO PROGRESS BAR");
+        console.log("Click karte hi direct navigate hoga!");
+        console.log(" UPI → upi.html, Card → card.html, Netbanking → net.html");
+    })();
+</script>
+</body>
+</html>
